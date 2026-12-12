@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Metro AI Lost &amp; Found{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="{{ url_for('public.index') }}" class="brand">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="3" width="16" height="15" rx="3"/>
+                        <path d="M4 11h16"/>
+                        <path d="M8 21l2-3"/>
+                        <path d="M16 21l-2-3"/>
+                        <circle cx="8.5" cy="14.5" r="1"/>
+                        <circle cx="15.5" cy="14.5" r="1"/>
+                    </svg>
+                </span>
+                <span>
+                    Metro AI Lost &amp; Found
+                    <span class="brand-sub">CLIP + FAISS Vector Search</span>
+                </span>
+            </a>
+
+            <nav class="nav-links" aria-label="Primary Navigation">
+                <a href="{{ url_for('public.index') }}" class="nav-link {% if request.endpoint == 'public.index' %}active{% endif %}">Search Items</a>
+
+                {% if current_user_id %}
+                    <a href="{{ url_for('passenger.dashboard') }}" class="nav-link {% if request.endpoint == 'passenger.dashboard' %}active{% endif %}">
+                        Passenger Hub
+                        {% if unread_notifications > 0 %}
+                            <span class="nav-badge">{{ unread_notifications }}</span>
+                        {% endif %}
+                    </a>
+                    {% if current_user_role == 'admin' %}
+                        <a href="{{ url_for('admin.dashboard') }}" class="nav-link {% if request.blueprint == 'admin' and request.endpoint == 'admin.dashboard' %}active{% endif %}">Staff Dashboard</a>
+                        <a href="{{ url_for('admin.register_item') }}" class="nav-link {% if request.endpoint == 'admin.register_item' %}active{% endif %}">+ Register Found</a>
+                        <a href="{{ url_for('admin.list_items') }}" class="nav-link {% if request.endpoint == 'admin.list_items' %}active{% endif %}">Inventory</a>
+                        <a href="{{ url_for('admin.manage_claims') }}" class="nav-link {% if request.endpoint == 'admin.manage_claims' %}active{% endif %}">Claims</a>
+                    {% endif %}
+                    <form action="{{ url_for('auth.logout') }}" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-ghost-light btn-sm">Logout ({{ current_user_name }})</button>
+                    </form>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}">Login</a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Passenger Sign Up</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        {% block hero %}{% endblock %}
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div style="margin-top: 14px;">
+                        {% for category, msg in messages %}
+                            <div class="alert alert-{{ category }}">{{ msg }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>AI-Powered Metro Lost &amp; Found Search System</strong> &mdash; Built with OpenAI CLIP (ViT-B/32), Meta FAISS &amp; Flask.
+            </div>
+            <div>
+                Independent academic project &bull; Not an official BMRCL or BMTC application.
+            </div>
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

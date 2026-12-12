@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Register Found Item | Metro Staff{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 28px; max-width: 820px;">
+    <div class="section-head" style="margin-top:0;">
+        <div>
+            <h1 style="margin:0; font-size:1.6rem; color:var(--navy-900);">Register Found Object</h1>
+            <p style="margin:4px 0 0; color:var(--text-secondary);">Upload photos to automatically compute CLIP embeddings, index in FAISS, and alert matching passengers.</p>
+        </div>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm">&larr; Dashboard</a>
+    </div>
+
+    <div class="card">
+        <form method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label class="form-label" for="item_name">Item Name *</label>
+                <input type="text" id="item_name" name="item_name" class="form-control" required placeholder="e.g., Black Laptop Backpack with Red Keychain">
+            </div>
+
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                <div class="form-group">
+                    <label class="form-label" for="category">Category *</label>
+                    <select id="category" name="category" class="form-select" required>
+                        <option value="">Select category...</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="date_found">Date Found *</label>
+                    <input type="date" id="date_found" name="date_found" class="form-control" value="{{ today }}" required>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                <div class="form-group">
+                    <label class="form-label" for="metro_line">Metro Line *</label>
+                    <select id="metro_line" name="metro_line" class="form-select" data-line-select="#station" required>
+                        <option value="">Select metro line...</option>
+                        {% for line in metro_lines %}
+                            <option value="{{ line }}">{{ line }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="station">Metro Station *</label>
+                    <select id="station" name="station" class="form-select" required>
+                        <option value="">Select station...</option>
+                        {% for st in stations %}
+                            <option value="{{ st }}">{{ st }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="description">Detailed Description *</label>
+                <textarea id="description" name="description" rows="3" class="form-control" required placeholder="Color, brand, distinct markings, location on platform/train..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="images">Photographs (Multiple Allowed) *</label>
+                <input type="file" id="images" name="images" class="form-control" accept=".png,.jpg,.jpeg,.webp" multiple required>
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+                    Hold Ctrl/Shift to select multiple angles. Each photo generates a normalized 512-D CLIP vector in FAISS.
+                </div>
+            </div>
+
+            <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+                <input type="checkbox" id="allow_duplicate" name="allow_duplicate">
+                <label for="allow_duplicate" style="font-size:0.86rem; color:var(--text-secondary);">Confirm not a duplicate if a similar item was logged today at this station</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;">Register Item &amp; Generate CLIP Embeddings</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.STATIONS_BY_LINE = {{ stations_by_line | tojson }};
+</script>
+{% endblock %}

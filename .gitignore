@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Environment & local DB/indexes
+.env
+instance/
+*.db
+*.sqlite
+*.sqlite3
+data/*.index
+data/*.json
+
+# Uploaded user/staff files (keep .gitkeep)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

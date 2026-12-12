@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} {{ title }} | Metro Lost &amp; Found{% endblock %}
+
+{% block content %}
+<div class="container auth-wrap">
+    <div class="card" style="text-align:center;">
+        <div style="font-size:3rem; font-weight:700; color:var(--sky-500);">{{ code }}</div>
+        <h1 style="margin:6px 0 10px; color:var(--navy-900);">{{ title }}</h1>
+        <p style="color:var(--text-secondary); margin-bottom:20px;">{{ message }}</p>
+        <a href="{{ url_for('public.index') }}" class="btn btn-primary">Return to AI Search</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Passenger Hub | Metro Lost &amp; Found{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 28px;">
+    <div class="section-head" style="margin-top:0;">
+        <div>
+            <h1 style="margin:0; font-size:1.65rem; color:var(--navy-900);">Passenger Hub</h1>
+            <p style="margin:4px 0 0; color:var(--text-secondary);">Track your match notifications, saved AI searches, and ownership claims.</p>
+        </div>
+        <a href="{{ url_for('public.index') }}" class="btn btn-primary">+ New AI Search</a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="label">Unread Notifications</div>
+            <div class="value">{{ unread_count }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Saved Searches</div>
+            <div class="value">{{ saved_searches|length }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Submitted Claims</div>
+            <div class="value">{{ claims|length }}</div>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="section-head">
+        <h2>Match &amp; Claim Notifications</h2>
+        {% if unread_count > 0 %}
+            <form action="{{ url_for('passenger.mark_all_notifications_read') }}" method="POST">
+                <button type="submit" class="btn btn-outline btn-sm">Mark All Read</button>
+            </form>
+        {% endif %}
+    </div>
+
+    {% if notifications %}
+        <div class="card" style="padding:0; overflow:hidden; margin-bottom:28px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Notification</th>
+                        <th>Time</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for n in notifications %}
+                        <tr style="{% if not n.is_read %}background:#f0f9ff;{% endif %}">
+                            <td>
+                                <span class="badge {% if n.is_read %}badge-navy{% else %}badge-cyan{% endif %}">
+                                    {{ 'Read' if n.is_read else 'New' }}
+                                </span>
+                            </td>
+                            <td>{{ n.message }}</td>
+                            <td style="white-space:nowrap;">{{ n.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td style="white-space:nowrap;">
+                                <a href="{{ url_for('public.item_detail', item_id=n.item_id) }}" class="btn btn-primary btn-sm">View Item</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card" style="margin-bottom:28px; color:var(--text-secondary);">
+            No notifications yet. Save an AI search to get notified automatically when matching found items are registered.
+        </div>
+    {% endif %}
+
+    <!-- Saved Searches -->
+    <div class="section-head">
+        <h2>Saved Searches</h2>
+    </div>
+    {% if saved_searches %}
+        <div class="table-wrap" style="margin-bottom:28px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mode</th>
+                        <th>Query / Reference</th>
+                        <th>Filters</th>
+                        <th>Saved On</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in saved_searches %}
+                        {% set f = s.get_filters() %}
+                        <tr>
+                            <td><span class="badge badge-cyan">{{ s.search_type | upper }}</span></td>
+                            <td>
+                                {% if s.search_type == 'image' %}
+                                    <img src="{{ url_for('static', filename=s.search_query) }}" alt="Saved query" style="width:44px; height:44px; object-fit:cover; border-radius:6px; vertical-align:middle; margin-right:8px;">
+                                    Reference Photo
+                                {% else %}
+                                    <strong>"{{ s.search_query }}"</strong>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if f %}
+                                    {% for k, v in f.items() %}
+                                        <span class="badge badge-navy">{{ k }}: {{ v }}</span>
+                                    {% endfor %}
+                                {% else %}
+                                    <span style="color:var(--text-muted);">All stations &amp; dates</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ s.created_at.strftime('%Y-%m-%d') }}</td>
+                            <td style="white-space:nowrap;">
+                                <a href="{{ url_for('public.index', saved_id=s.id) }}" class="btn btn-outline btn-sm">Run Again</a>
+                                <form action="{{ url_for('passenger.delete_saved_search', search_id=s.id) }}" method="POST" style="display:inline;">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card" style="margin-bottom:28px; color:var(--text-secondary);">
+            No saved searches yet. Run a text or photo search and click "Save Search for Match Alerts".
+        </div>
+    {% endif %}
+
+    <!-- Claim History -->
+    <div class="section-head">
+        <h2>Ownership Claim History</h2>
+    </div>
+    {% if claims %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Claim ID</th>
+                        <th>Item</th>
+                        <th>Station</th>
+                        <th>Verification Details</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in claims %}
+                        <tr>
+                            <td>#{{ c.id }}</td>
+                            <td>
+                                <a href="{{ url_for('public.item_detail', item_id=c.item_id) }}">
+                                    <strong>{{ c.item.item_name }}</strong>
+                                </a>
+                            </td>
+                            <td>{{ c.item.station }}</td>
+                            <td>{{ c.ownership_description }}</td>
+                            <td><span class="badge badge-{{ c.status }}">{{ c.status | upper }}</span></td>
+                            <td>{{ c.created_at.strftime('%Y-%m-%d') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card" style="color:var(--text-secondary);">You have not submitted any ownership claims yet.</div>
+    {% endif %}
+</div>
+{% endblock %}

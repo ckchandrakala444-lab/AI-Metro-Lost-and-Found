@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ item.item_name }} | Metro Lost &amp; Found{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 24px;">
+    <a href="{{ url_for('public.index') }}" class="btn btn-outline btn-sm">&larr; Back to Search</a>
+
+    <div class="detail-grid">
+        <div class="card">
+            {% set images = item.get_image_list() %}
+            {% if images %}
+                <img id="galleryMainImage" class="gallery-main" src="{{ url_for('static', filename=images[0]) }}" alt="{{ item.item_name }}">
+                {% if images|length > 1 %}
+                    <div class="gallery-thumbs">
+                        {% for img in images %}
+                            <img class="gallery-thumb-btn {% if loop.first %}active{% endif %}" src="{{ url_for('static', filename=img) }}" alt="Photo {{ loop.index }}">
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="gallery-main" style="display:grid; place-items:center; color:var(--text-muted);">No image available</div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+                <span class="badge badge-cyan">{{ item.category }}</span>
+                <span class="badge badge-navy">{{ item.metro_line }}</span>
+                <span class="badge badge-{{ item.status }}">{{ item.status | capitalize }}</span>
+                {% if similarity is not none %}
+                    <span class="badge" style="background:var(--navy-900); color:#38bdf8;">{{ similarity }}% AI Similarity</span>
+                {% endif %}
+            </div>
+
+            <h1 style="margin:0 0 10px; font-size:1.65rem; color:var(--navy-900);">{{ item.item_name }}</h1>
+            <p style="color:var(--text-secondary); margin-bottom:20px;">{{ item.description }}</p>
+
+            <table style="margin-bottom:20px; border:1px solid var(--border); border-radius:8px; overflow:hidden;">
+                <tr>
+                    <th>Found At Station</th>
+                    <td><strong>{{ item.station }}</strong></td>
+                </tr>
+                <tr>
+                    <th>Metro Line</th>
+                    <td>{{ item.metro_line }}</td>
+                </tr>
+                <tr>
+                    <th>Date Found</th>
+                    <td>{{ item.date_found.isoformat() }}</td>
+                </tr>
+                <tr>
+                    <th>Registry ID</th>
+                    <td>#{{ item.id }}</td>
+                </tr>
+            </table>
+
+            <div class="disclaimer-box">
+                <strong>Ownership Verification Policy:</strong> AI similarity scores indicate visual or semantic similarity, not proof of ownership. Station staff verify unique identifiers before handing over any item.
+            </div>
+
+            {% if item.status == 'claimed' %}
+                <div class="alert alert-success">This item has already been claimed and verified by its owner.</div>
+            {% elif user_claim %}
+                <div class="alert alert-info">
+                    You submitted an ownership claim for this item on {{ user_claim.created_at.strftime('%Y-%m-%d') }}.
+                    Current status: <strong>{{ user_claim.status | upper }}</strong>.
+                </div>
+            {% elif current_user_id %}
+                <form action="{{ url_for('passenger.submit_claim', item_id=item.id) }}" method="POST">
+                    <div class="form-group">
+                        <label class="form-label" for="ownership_description">Submit Ownership Claim</label>
+                        <textarea
+                            id="ownership_description"
+                            name="ownership_description"
+                            rows="4"
+                            class="form-control"
+                            required
+                            minlength="15"
+                            placeholder="Describe specific hidden details, contents, stickers, serial numbers, lockscreen, or unique marks to verify ownership..."
+                        ></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Submit Ownership Claim</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('auth.login', next=request.full_path) }}" class="btn btn-primary" style="width:100%;">
+                    Log in as Passenger to Claim This Item
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

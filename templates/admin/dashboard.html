@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard | Metro Lost &amp; Found{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 28px;">
+    <div class="section-head" style="margin-top:0;">
+        <div>
+            <h1 style="margin:0; font-size:1.65rem; color:var(--navy-900);">Metro Staff Control Center</h1>
+            <p style="margin:4px 0 0; color:var(--text-secondary);">Manage found item inventory, CLIP vector indexing, and passenger ownership claims.</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="{{ url_for('admin.register_item') }}" class="btn btn-primary">+ Register Found Item</a>
+            <form action="{{ url_for('admin.rebuild_faiss') }}" method="POST" style="display:inline;">
+                <button type="submit" class="btn btn-outline">Rebuild FAISS Index</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="label">Total Found Items</div>
+            <div class="value">{{ stats.total_items }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Waiting for Owner</div>
+            <div class="value" style="color:var(--sky-500);">{{ stats.waiting_items }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Pending Claims</div>
+            <div class="value" style="color:var(--warning);">{{ stats.pending_claims }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Claimed &amp; Returned</div>
+            <div class="value" style="color:var(--success);">{{ stats.claimed_items }}</div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+                <h3 style="margin:0 0 4px; color:var(--navy-900);">AI &amp; FAISS Engine Diagnostics</h3>
+                <p style="margin:0; font-size:0.88rem; color:var(--text-secondary);">
+                    FAISS Index Class: <code>{{ faiss_stats.index_class }}</code> &bull;
+                    Active Vectors: <strong>{{ faiss_stats.total_vectors }}</strong> ({{ faiss_stats.unique_items_indexed }} active items) &bull;
+                    Dimension: <strong>{{ faiss_stats.dimension }}</strong> &bull;
+                    CLIP Device: <code>{{ clip_device }}</code>
+                </p>
+            </div>
+            <span class="badge {% if faiss_stats.index_exists_on_disk %}badge-claimed{% else %}badge-pending{% endif %}">
+                {{ 'Persisted on Disk' if faiss_stats.index_exists_on_disk else 'In-Memory Only' }}
+            </span>
+        </div>
+    </div>
+
+    <div class="section-head">
+        <h2>Recently Registered Found Items</h2>
+        <a href="{{ url_for('admin.list_items') }}" class="btn btn-outline btn-sm">View All Inventory</a>
+    </div>
+
+    <div class="table-wrap" style="margin-bottom:28px;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th>Station / Line</th>
+                    <th>Date Found</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in recent_items %}
+                    <tr>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                {% if item.primary_image %}
+                                    <img src="{{ url_for('static', filename=item.primary_image) }}" alt="" style="width:42px; height:42px; object-fit:cover; border-radius:6px;">
+                                {% endif %}
+                                <div>
+                                    <strong>{{ item.item_name }}</strong>
+                                    <div style="font-size:0.78rem; color:var(--text-muted);">#{{ item.id }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ item.category }}</td>
+                        <td>{{ item.station }}<br><span style="font-size:0.8rem; color:var(--text-muted);">{{ item.metro_line }}</span></td>
+                        <td>{{ item.date_found.isoformat() }}</td>
+                        <td><span class="badge badge-{{ item.status }}">{{ item.status | upper }}</span></td>
+                        <td>
+                            <a href="{{ url_for('admin.edit_item', item_id=item.id) }}" class="btn btn-outline btn-sm">Edit</a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6">No found items registered yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section-head">
+        <h2>Latest Ownership Claims</h2>
+        <a href="{{ url_for('admin.manage_claims') }}" class="btn btn-outline btn-sm">Manage All Claims</a>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Claim</th>
+                    <th>Passenger</th>
+                    <th>Item</th>
+                    <th>Status</th>
+                    <th>Review</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in recent_claims %}
+                    <tr>
+                        <td>#{{ c.id }}</td>
+                        <td>{{ c.user.name }}<br><span style="font-size:0.8rem; color:var(--text-muted);">{{ c.user.email }}</span></td>
+                        <td>{{ c.item.item_name }} (#{{ c.item_id }})</td>
+                        <td><span class="badge badge-{{ c.status }}">{{ c.status | upper }}</span></td>
+                        <td><a href="{{ url_for('admin.manage_claims') }}" class="btn btn-navy btn-sm">Review</a></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5">No ownership claims submitted yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

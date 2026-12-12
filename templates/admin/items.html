@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Found Items Inventory | Metro Staff{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 28px;">
+    <div class="section-head" style="margin-top:0;">
+        <div>
+            <h1 style="margin:0; font-size:1.6rem; color:var(--navy-900);">Registered Found Items</h1>
+            <p style="margin:4px 0 0; color:var(--text-secondary);">All objects indexed in the station lost-and-found database.</p>
+        </div>
+        <a href="{{ url_for('admin.register_item') }}" class="btn btn-primary">+ Register New Item</a>
+    </div>
+
+    <form method="GET" class="card" style="margin-bottom: 20px; padding: 16px;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px; align-items:end;">
+            <div>
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for s in statuses %}
+                        <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s | capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Category</label>
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for c in categories %}
+                        <option value="{{ c }}" {% if selected_category == c %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="form-label">Metro Line</label>
+                <select name="metro_line" class="form-select">
+                    <option value="">All Lines</option>
+                    {% for l in metro_lines %}
+                        <option value="{{ l }}" {% if selected_line == l %}selected{% endif %}>{{ l }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button type="submit" class="btn btn-navy">Filter</button>
+                <a href="{{ url_for('admin.list_items') }}" class="btn btn-outline">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Photo &amp; Name</th>
+                    <th>Category</th>
+                    <th>Station &amp; Line</th>
+                    <th>Date Found</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    <tr>
+                        <td>#{{ item.id }}</td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                {% if item.primary_image %}
+                                    <img src="{{ url_for('static', filename=item.primary_image) }}" alt="" style="width:48px; height:48px; object-fit:cover; border-radius:8px;">
+                                {% endif %}
+                                <div>
+                                    <a href="{{ url_for('public.item_detail', item_id=item.id) }}"><strong>{{ item.item_name }}</strong></a>
+                                    <div style="font-size:0.78rem; color:var(--text-muted);">{{ item.get_image_list()|length }} photo(s)</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ item.category }}</td>
+                        <td>{{ item.station }}<br><span style="font-size:0.8rem; color:var(--text-muted);">{{ item.metro_line }}</span></td>
+                        <td>{{ item.date_found.isoformat() }}</td>
+                        <td><span class="badge badge-{{ item.status }}">{{ item.status | upper }}</span></td>
+                        <td style="white-space:nowrap;">
+                            <a href="{{ url_for('admin.edit_item', item_id=item.id) }}" class="btn btn-outline btn-sm">Edit</a>
+                            <form action="{{ url_for('admin.update_item_status', item_id=item.id) }}" method="POST" style="display:inline;">
+                                {% if item.status == 'waiting' %}
+                                    <input type="hidden" name="status" value="claimed">
+                                    <button type="submit" class="btn btn-success btn-sm">Mark Claimed</button>
+                                {% else %}
+                                    <input type="hidden" name="status" value="waiting">
+                                    <button type="submit" class="btn btn-navy btn-sm">Reopen</button>
+                                {% endif %}
+                            </form>
+                            <form action="{{ url_for('admin.delete_item', item_id=item.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete item #{{ item.id }} and update FAISS index?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7">No items match the selected filters.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

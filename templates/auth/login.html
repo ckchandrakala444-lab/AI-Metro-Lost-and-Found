@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Login | Metro Lost &amp; Found{% endblock %}
+
+{% block content %}
+<div class="container auth-wrap">
+    <div class="card">
+        <h1 style="margin:0 0 6px; font-size:1.5rem; color:var(--navy-900);">Sign In</h1>
+        <p style="margin:0 0 20px; color:var(--text-secondary); font-size:0.92rem;">
+            Access passenger claims, saved search alerts, or metro staff inventory tools.
+        </p>
+
+        <form method="POST">
+            <div class="form-group">
+                <label class="form-label" for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" required placeholder="you@example.com">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" required placeholder="Enter your password">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+        </form>
+
+        <div class="disclaimer-box" style="margin-top:18px; margin-bottom:0; font-size:0.82rem;">
+            <strong>Academic Demo Accounts:</strong><br>
+            Staff Admin: <code>admin@metrolostfound.local</code> / <code>Admin@123</code><br>
+            Demo Passenger: <code>passenger@metrolostfound.local</code> / <code>Passenger@123</code>
+        </div>
+
+        <p style="margin:16px 0 0; text-align:center; font-size:0.9rem; color:var(--text-secondary);">
+            New passenger? <a href="{{ url_for('auth.register') }}">Create an account</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
